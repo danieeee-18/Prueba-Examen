@@ -1,11 +1,83 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <title><%= title %></title>
-    <link rel='stylesheet' href='/stylesheets/style.css' />
-  </head>
-  <body>
-    <h1><%= title %></h1>
-    <p>Welcome to <%= title %></p>
-  </body>
-</html>
+<%- include('partials/header', { title }) %>
+
+<div class="d-flex" style="height: calc(100vh - 56px - 48px);">
+
+  <div style="flex: 1;">
+    <div id="map" style="height: 100%; width: 100%;"></div>
+  </div>
+
+  <div id="lista-lateral" style="width: 280px; min-width: 280px; overflow-y: auto; border-left: 2px solid #dee2e6; background: #fff;">
+    <% monumentos.forEach(m => { %>
+      <div class="monumento-item"
+           style="cursor: pointer; padding: 22px 14px; border-bottom: 1px solid #eee;"
+           data-lat="<%= m.geometry.coordinates[1] %>"
+           data-lng="<%= m.geometry.coordinates[0] %>"
+           data-nombre="<%= m.properties.NOMBRE %>"
+           data-direccion="<%= m.properties.DIRECCION || '' %>"
+           data-descripcion="<%= m.properties.DESCRIPCION || '' %>">
+        <div class="d-flex justify-content-between align-items-center">
+          <div style="flex: 1; margin-right: 6px;">
+            <div style="font-weight: bold; font-size: 0.95rem; line-height: 1.3;">
+              <%= m.properties.NOMBRE %>
+            </div>
+            <div style="font-size: 0.75rem; color: #888; margin-top: 2px;">
+              <%= m.properties.DIRECCION || '' %>
+            </div>
+          </div>
+          <% if (user) { %>
+            <button class="btn-favorito"
+                    data-nombre="<%= m.properties.NOMBRE %>"
+                    title="Favorito">
+              ♡
+            </button>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+</div>
+
+<div class="modal fade" id="modalLogin" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Iniciar Sesión</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/login" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="username" class="form-label">Usuario</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Entrar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<% if (welcomeMsg) { %>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Swal.fire({
+      title: 'Bienvenido, <%= welcomeMsg %>!',
+      icon: 'success',
+      showConfirmButton: false,
+      timer: 2000
+    });
+    history.replaceState({}, '', '/');
+  });
+</script>
+<% } %>
+
+<%- include('partials/footer') %>
+ 
